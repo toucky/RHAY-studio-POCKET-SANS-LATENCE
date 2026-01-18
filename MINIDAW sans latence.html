@@ -21,7 +21,7 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Login Styles (Dark Theme) */
+        /* Login Styles */
         #login-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #111827; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
         .login-card { background: #1f2937; width: 100%; max-width: 350px; padding: 2rem; border-radius: 20px; border: 1px solid #374151; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
         .login-icon-box { width: 80px; height: 80px; background: #374151; color: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; }
@@ -83,6 +83,11 @@
             <button id="btn-lyrics-modal" class="flex items-center gap-1 bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded text-sm transition shrink-0"><i data-lucide="align-left" size="16"></i></button>
             <div class="flex-1"></div> 
             <div class="flex gap-2 items-center shrink-0">
+                
+                <button id="btn-settings" class="p-1 text-gray-300 hover:text-white transition border border-gray-700 rounded bg-gray-800" title="Paramètres">
+                    <i data-lucide="settings" size="16"></i>
+                </button>
+
                 <button id="btn-lang" class="px-2 py-1 text-xs font-bold bg-gray-700 hover:bg-gray-600 rounded text-yellow-400 border border-gray-600">MG</button>
                 
                 <!-- LOCK BUTTON -->
@@ -166,6 +171,29 @@
         </div>
     </div>
 
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/80 z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-lg shadow-2xl w-full max-w-sm border border-gray-700 p-4">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="settings" size="18"></i> <span data-i18n="settings_title">Réglages</span></h3>
+                <button id="btn-close-settings" class="text-gray-400 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm text-gray-400 mb-1" data-i18n="latency_label">Compensation Latence (ms)</label>
+                <div class="flex items-center gap-2">
+                    <input type="range" id="latency-slider" min="0" max="500" value="0" class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                    <span id="latency-value" class="text-white font-mono w-12 text-right">0</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1" data-i18n="latency_help">Ajustez si l'enregistrement est décalé (retard).</p>
+            </div>
+
+            <div class="flex justify-end">
+                <button id="btn-save-settings" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded font-bold" data-i18n="apply_btn">OK</button>
+            </div>
+        </div>
+    </div>
+
     <!-- LYRICS MODAL -->
     <div id="lyrics-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-gray-800 rounded-lg shadow-2xl w-full max-w-2xl border border-gray-700 flex flex-col max-h-[90vh]">
@@ -231,8 +259,10 @@
                     if(!p1 || !p2) return false;
                     const revP1 = p1.split('').reverse().join('');
                     const revP2 = p2.split('').reverse().join('');
+                    
                     const expectedStrict = `0M${revP2}A9-0D${revP1}A6`;
                     const expectedNoDash = expectedStrict.replace(/-/g, '');
+                    
                     return (cleanInput === expectedStrict) || (cleanInputNoDash === expectedNoDash);
                 } catch(e) { return false; }
             },
@@ -272,10 +302,10 @@
         // --- TRANSLATIONS ---
         const TRANSLATIONS = {
             fr: {
-                lyrics_btn: "Paroles", export: "Export", lyrics_header: "Paroles", tracks_header: "Pistes", start_btn: "Démarrer", auto_return: "Retour", show_lyrics: "Paroles", status_ready: "PRET", status_playing: "LECTURE", status_recording: "REC...", lyrics_editor_title: "Éditeur", lyrics_instructions: "Utilisez | ou Entrée pour séparer les mesures.", apply_btn: "Appliquer", track_default_name: "Piste", import_tooltip: "Importer Audio", err_micro: "Erreur micro.", err_codec: "Codec non supporté.", err_decode: "Erreur décodage.", alert_arm: "Activez une piste !", alert_cut_pos: "Placez le curseur sur le clip.", nothing_export: "Rien à exporter.", filename_prompt: "Nom :", placeholder_lyrics: "...", save_tooltip: "Sauvegarder", open_tooltip: "Ouvrir", project_name_prompt: "Projet :", save_success: "Fichier prêt.", export_success: "Audio prêt.", save_btn: "Sauvegarder", cancel_btn: "Annuler", new_project_tooltip: "Nouveau Projet", confirm_new_project: "Tout effacer et créer un nouveau projet ? (Les données non sauvegardées seront perdues)", new_project_created: "Nouveau projet créé."
+                lyrics_btn: "Paroles", export: "Export", lyrics_header: "Paroles", tracks_header: "Pistes", start_btn: "Démarrer", auto_return: "Retour", show_lyrics: "Paroles", status_ready: "PRET", status_playing: "LECTURE", status_recording: "REC...", lyrics_editor_title: "Éditeur", lyrics_instructions: "Utilisez | ou Entrée pour séparer les mesures.", apply_btn: "Appliquer", track_default_name: "Piste", import_tooltip: "Importer Audio", err_micro: "Erreur micro.", err_codec: "Codec non supporté.", err_decode: "Erreur décodage.", alert_arm: "Activez une piste !", alert_cut_pos: "Placez le curseur sur le clip.", nothing_export: "Rien à exporter.", filename_prompt: "Nom :", placeholder_lyrics: "...", save_tooltip: "Sauvegarder", open_tooltip: "Ouvrir", project_name_prompt: "Projet :", save_success: "Fichier prêt.", export_success: "Audio prêt.", save_btn: "Sauvegarder", cancel_btn: "Annuler", new_project_tooltip: "Nouveau Projet", confirm_new_project: "Tout effacer et créer un nouveau projet ? (Les données non sauvegardées seront perdues)", new_project_created: "Nouveau projet créé.", settings_title: "Réglages", latency_label: "Compensation Latence (ms)", latency_help: "Ajustez si l'enregistrement est décalé (retard)."
             },
             mg: {
-                lyrics_btn: "Tononkira", export: "Avoaka", lyrics_header: "Tononkira", tracks_header: "Pistes", start_btn: "Alefa", auto_return: "Miverina", show_lyrics: "Tononkira", status_ready: "VONA", status_playing: "MANDEHA", status_recording: "MANDRAKITRA...", lyrics_editor_title: "Tononkira", lyrics_instructions: "Saraho | na Entrée.", apply_btn: "Eka", track_default_name: "Piste", import_tooltip: "Hampiditra", err_micro: "Tsy mety micro.", err_codec: "Tsy mety feo.", err_decode: "Tsy mety.", alert_arm: "Safidio piste !", alert_cut_pos: "Kosoa eo amin'ny clip.", nothing_export: "Tsy misy.", filename_prompt: "Anarana :", placeholder_lyrics: "...", save_tooltip: "Tehirizo", open_tooltip: "Sokafy", project_name_prompt: "Anarana :", save_success: "Vita.", export_success: "Vita.", save_btn: "Tehirizo", cancel_btn: "Aoka ihany", new_project_tooltip: "Tetikasa Vaovao", confirm_new_project: "Hanafoana ny zava-drehetra ary hamorona vaovao ? (Ho very ny tsy voatahiry)", new_project_created: "Voaforona ny tetikasa vaovao."
+                lyrics_btn: "Tononkira", export: "Avoaka", lyrics_header: "Tononkira", tracks_header: "Pistes", start_btn: "Alefa", auto_return: "Miverina", show_lyrics: "Tononkira", status_ready: "VONA", status_playing: "MANDEHA", status_recording: "MANDRAKITRA...", lyrics_editor_title: "Tononkira", lyrics_instructions: "Saraho | na Entrée.", apply_btn: "Eka", track_default_name: "Piste", import_tooltip: "Hampiditra", err_micro: "Tsy mety micro.", err_codec: "Tsy mety feo.", err_decode: "Tsy mety.", alert_arm: "Safidio piste !", alert_cut_pos: "Kosoa eo amin'ny clip.", nothing_export: "Tsy misy.", filename_prompt: "Anarana :", placeholder_lyrics: "...", save_tooltip: "Tehirizo", open_tooltip: "Sokafy", project_name_prompt: "Anarana :", save_success: "Vita.", export_success: "Vita.", save_btn: "Tehirizo", cancel_btn: "Aoka ihany", new_project_tooltip: "Tetikasa Vaovao", confirm_new_project: "Hanafoana ny zava-drehetra ary hamorona vaovao ? (Ho very ny tsy voatahiry)", new_project_created: "Voaforona ny tetikasa vaovao.", settings_title: "Fikirakirana", latency_label: "Fanitsiana Latence (ms)", latency_help: "Ahitsio raha tara ny feo noraisina."
             }
         };
 
@@ -316,6 +346,7 @@
         let activeSources = [];
         let currentRecordingClip = null; 
         let importTargetTrackId = null; 
+        let latencyCompensation = parseInt(localStorage.getItem('rhay_latency')) || 0;
 
         // --- CORE FUNCTIONS ---
         async function togglePlay() {
@@ -361,9 +392,13 @@
             for (let i = 0; i < TRACK_COUNT; i++) {
                 tracks.push({ id: i, name: `Piste ${i + 1}`, color: TRACK_COLORS[i], volume: 0.8, isMuted: false, isSolo: false, isArmed: false, clips: [] });
             }
+            // Init latency slider
+            document.getElementById('latency-slider').value = latencyCompensation;
+            document.getElementById('latency-value').innerText = latencyCompensation;
+
             updateTexts(); renderUI(); updateLyricsDisplay(); lucide.createIcons();
             
-            // Global Unlock (Optimization Latency)
+            // Global Unlock
             document.addEventListener('touchstart', function() {
                 if (window.audioCtx && window.audioCtx.state === 'suspended') {
                     window.audioCtx.resume();
@@ -381,7 +416,6 @@
             try {
                 if(!window.audioCtx) {
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    // Low latency hint for Android
                     window.audioCtx = new AudioContext({ latencyHint: 'interactive' }); 
                     SAMPLE_RATE = window.audioCtx.sampleRate;
                     masterGain = window.audioCtx.createGain();
@@ -642,7 +676,12 @@
                     const arrayBuffer = await blob.arrayBuffer();
                     const audioBuffer = await window.audioCtx.decodeAudioData(arrayBuffer);
                     const track = tracks.find(t => t.id === trackId);
-                    track.clips.push({ start: recordStartTime, buffer: audioBuffer, duration: audioBuffer.duration, name: "Rec " + new Date().toLocaleTimeString() });
+                    
+                    // LATENCY COMPENSATION
+                    let adjustedStart = recordStartTime - (latencyCompensation / 1000);
+                    if(adjustedStart < 0) adjustedStart = 0;
+
+                    track.clips.push({ start: adjustedStart, buffer: audioBuffer, duration: audioBuffer.duration, name: "Rec " + new Date().toLocaleTimeString() });
                     renderTimeline();
                 } catch (decodeErr) { alert(t('err_decode')); }
             };
@@ -822,6 +861,19 @@
             const newTime = x / pixelsPerSecond;
             currentTime = newTime; startOffsetRef = newTime; playbackStartPosition = newTime; 
             if(isPlaying) { stop(); play(); } else { updatePlayhead(); updateTimeDisplay(); }
+        });
+
+        // Settings Listeners
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('btn-settings').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+            localStorage.setItem('rhay_latency', latencyCompensation);
+            settingsModal.classList.add('hidden');
+        });
+        document.getElementById('latency-slider').addEventListener('input', (e) => {
+            latencyCompensation = parseInt(e.target.value);
+            document.getElementById('latency-value').innerText = latencyCompensation;
         });
 
         // Initialize App Login Check
